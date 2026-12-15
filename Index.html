@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang='id'><head><meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>SQE Management Dashboard</title><style>
+* { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; }
+body { min-height: 100vh; position: relative; overflow-x: hidden; background: linear-gradient(160deg, #00332c 0%, #00796b 45%, #1de9b6 100%); color: #fff; padding: 30px 15px 140px 15px; display: flex; flex-direction: column; align-items: center; }
+.gogreen-bg { position: fixed; bottom: 0; left: 0; width: 100%; height: 220px; z-index: 0; pointer-events: none; opacity: 0.45; }
+.header { position: relative; z-index: 2; text-align: center; margin-bottom: 35px; }
+.header h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; letter-spacing: 3px; text-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+.header p { font-size: 1rem; color: #a7ffeb; font-weight: 600; margin-top: 6px; }
+.oval-container { position: relative; z-index: 2; display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; width: 100%; max-width: 1120px; }
+.oval-btn { position: relative; overflow: hidden; width: 245px; height: 135px; border-radius: 50%; border: 4px solid #64ffda; background: linear-gradient(145deg, rgba(0, 65, 55, 0.88), rgba(0, 137, 123, 0.8)); color: #fff; font-size: 1.4rem; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.25s; box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+.oval-btn:hover { background: linear-gradient(145deg, #00bfa5, #004d40); border-color: #fff; transform: translateY(-5px) scale(1.03); }
+.oval-btn span { font-size: 0.78rem; font-weight: 500; color: #a7ffeb; margin-top: 5px; }
+@keyframes vibrate { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-4px,2px); } 50% { transform: translate(4px,-2px); } 75% { transform: translate(-3px,-1px); } }
+.vibrate-now { animation: vibrate 0.32s linear; }
+.water-bubble { position: fixed; border-radius: 50%; border: 2px solid rgba(255,255,255,0.85); background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(100,255,218,0.25)); pointer-events: none; z-index: 9999; animation: floatBubble 0.9s ease-out forwards; }
+@keyframes floatBubble { 0% { transform: translate(0, 0) scale(0.3); opacity: 1; } 100% { transform: translate(var(--dx), -110px) scale(1.4); opacity: 0; } }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0, 25, 20, 0.82); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 999; padding: 12px; }
+.modal-overlay.show { display: flex; }
+.modal-box { width: 100%; max-width: 1180px; height: 88vh; display: flex; flex-direction: column; background: #fff; color: #1c2826; border-radius: 18px; border-top: 7px solid #00bfa5; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 14px 20px; background: #e0f2f1; border-bottom: 2px solid #b2dfdb; }
+.modal-header h2 { color: #004d40; font-size: 1.35rem; }
+.action-group { display: flex; gap: 8px; align-items: center; }
+.act-btn { padding: 8px 14px; border: none; border-radius: 8px; font-weight: bold; font-size: 0.85rem; cursor: pointer; color: #fff; }
+.btn-dl { background: #00796b; } .btn-dl:hover { background: #004d40; }
+.btn-em { background: #0277bd; } .btn-em:hover { background: #01579b; }
+.close-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #004d40; color: #fff; font-weight: bold; cursor: pointer; } .close-btn:hover { background: #d32f2f; }
+.modal-body { display: flex; flex: 1; overflow: hidden; }
+.sidebar-left { width: 265px; min-width: 245px; background: #f0f9f8; border-right: 2px solid #b2dfdb; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+.content-right { flex: 1; padding: 18px; overflow-y: auto; overflow-x: auto; }
+.side-title { font-size: 0.76rem; text-transform: uppercase; color: #00695c; font-weight: 800; margin: 8px 0 3px 4px; }
+.side-btn { width: 100%; text-align: left; padding: 10px 13px; border: 1px solid #b2dfdb; border-radius: 10px; background: #fff; color: #004d40; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: 0.2s; }
+.side-btn:hover, .side-btn.active { background: #00796b; color: #fff; border-color: #004d40; }
+.sub-indent { margin-left: 14px; width: calc(100% - 14px); font-size: 0.83rem; padding: 8px 11px; border-left: 4px solid #00bfa5; }
+.sub-indent2 { margin-left: 26px; width: calc(100% - 26px); font-size: 0.79rem; padding: 7px 10px; border-left: 3px dashed #00897b; }
+table { width: 100%; border-collapse: collapse; font-size: 0.89rem; min-width: 480px; }
+th { background: #004d40; color: #fff; text-align: left; padding: 11px; position: sticky; top: 0; }
+td { padding: 9px 11px; border-bottom: 1px solid #cfd8dc; }
+tr:hover { background: #e0f2f1; }
+.sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.sum-card { background: linear-gradient(135deg, #00695c, #00897b); color: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); cursor: pointer; transition: 0.25s; }
+.sum-card:hover { transform: translateY(-4px) scale(1.02); background: linear-gradient(135deg, #004d40, #00796b); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+.sum-card h4 { font-size: 0.85rem; opacity: 0.9; margin-bottom: 6px; } .sum-card p { font-size: 1.5rem; font-weight: 800; }
+.email-box { background: #fff; color: #1c2826; width: 100%; max-width: 420px; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); border-top: 6px solid #0277bd; }
+.email-box input, .email-box textarea { width: 100%; padding: 10px; margin: 8px 0 14px 0; border: 1px solid #b0bec5; border-radius: 8px; font-size: 0.9rem; }
+.org-wrap { text-align: center; padding: 4px; min-width: 780px; }
+.org-title { font-size: 1rem; font-weight: 900; color: #00332c; margin-bottom: 8px; letter-spacing: 1px; }
+.org-box { display: inline-block; border: 1.5px solid #263238; border-radius: 5px; min-width: 118px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); background: #fff; }
+.org-box div { padding: 3px 6px; border-bottom: 1px solid #455a64; font-size: 0.72rem; color: #111; line-height: 1.2; } .org-box div:last-child { border-bottom: none; }
+.org-name { font-weight: 800; text-decoration: underline; } .bg-green { background: #e8f5e9; } .bg-peach { background: #fbe9e7; } .bg-blue { background: #e3f2fd; }
+.vline { width: 2px; height: 10px; background: #263238; margin: 0 auto; }
+.sec-row { position: relative; display: flex; justify-content: center; align-items: center; height: 68px; }
+.sec-row::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #263238; transform: translateX(-50%); }
+.sec-branch { position: absolute; right: 50%; display: flex; align-items: center; }
+.hline-sec { width: 32px; height: 2px; background: #263238; }
+.org-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; border-top: 2px solid #263238; }
+.org-col { display: flex; flex-direction: column; align-items: center; }
+.dept-tag { border: 1.5px solid #263238; padding: 4px 6px; font-weight: 700; font-size: 0.72rem; background: #fff; border-radius: 4px; width: 100%; }
+@media (max-width: 768px) { .oval-btn { width: 88%; max-width: 300px; height: 110px; } .modal-body { flex-direction: column; } .sidebar-left { width: 100%; max-height: 38%; border-right: none; border-bottom: 2px solid #b2dfdb; } }
+</style></head><body>
+<svg class='gogreen-bg' viewBox='0 0 1440 320' preserveAspectRatio='none'>
+<path fill='#00251a' d='M0,224L80,213C160,203,320,181,480,187C640,192,800,224,960,224C1120,224,1280,192,1360,176L1440,160L1440,320L0,320Z'></path>
+<polygon fill='#004d40' points='120,240 160,110 200,240'/><polygon fill='#004d40' points='240,250 290,90 340,250'/>
+<polygon fill='#004d40' points='1100,245 1145,100 1190,245'/><polygon fill='#004d40' points='1240,240 1280,120 1320,240'/>
+</svg>
+<div class='header'><h1>SQE MANAGEMENT</h1><p>Go Green | Safety | Quality | Environment</p></div>
+<div class='oval-container'>
+  <button class='oval-btn' onclick="triggerOval(event, 'safety')">SAFETY<span>Struktur & Yearly Activity</span></button>
+  <button class='oval-btn' onclick="triggerOval(event, 'quality')">QUALITY<span>Transmission | 2W | 4W</span></button>
+  <button class='oval-btn' onclick="triggerOval(event, 'env')">ENVIRONMENT<span>Struktur | Database | Report</span></button>
+  <button class='oval-btn' onclick="triggerOval(event, 'summary')">SUMMARY REPORT<span>Rekapitulasi SQE</span></button>
+</div>
+<div id='popupModal' class='modal-overlay' onclick="if(event.target.id==='popupModal') closeModal()">
+  <div class='modal-box'>
+    <div class='modal-header'><h2 id='modalTitle'>DETAIL DATA</h2>
+      <div class='action-group'>
+        <button class='act-btn btn-dl' onclick="downloadCSV()">Download CSV</button>
+        <button class='act-btn btn-em' onclick="openEmailPopup()">Kirim Email</button>
+        <button class='close-btn' onclick="closeModal()">X</button>
+      </div>
+    </div>
+    <div class='modal-body'><div id='sidebarLeft' class='sidebar-left'></div><div id='tableContainer' class='content-right'></div></div>
+  </div>
+</div>
+<div id='emailModal' class='modal-overlay' style='z-index:1005;' onclick="if(event.target.id==='emailModal') closeEmailPopup()">
+  <div class='email-box'>
+    <h3 style='color:#0277bd; margin-bottom:12px;'>Kirim Laporan via Email</h3>
+    <label style='font-size:0.85rem; font-weight:bold;'>Alamat Email Tujuan:</label>
+    <input type='email' id='emailTo' placeholder='contoh: manager@perusahaan.com'>
+    <label style='font-size:0.85rem; font-weight:bold;'>Subjek Email:</label>
+    <input type='text' id='emailSubj' value='Laporan SQE Management'>
+    <label style='font-size:0.85rem; font-weight:bold;'>Catatan Tambahan:</label>
+    <textarea id='emailNote' rows='3' placeholder='Tulis pesan singkat...'></textarea>
+    <div style='display:flex; gap:10px; justify-content:flex-end;'>
+      <button class='act-btn' style='background:#78909c;' onclick="closeEmailPopup()">Batal</button>
+      <button class='act-btn btn-em' onclick="sendEmailAction()">Kirim Sekarang</button>
+    </div>
+  </div>
+</div>
+<script>
+const dbData = {
+  safetyStruktur: [{"Level":"Ketua","Nama PIC":"Yasumasa Nishimura","Peran":"Ketua","Jabatan / Status":"Presiden Direktur","Departemen":"Top Management"},{"Level":"Sekretaris","Nama PIC":"Rian Driana E.","Peran":"Sekretaris","Jabatan / Status":"Staff (Ahli K3U)","Departemen":"Sekretariat P2K3"},{"Level":"Manager","Nama PIC":"Pangari W.G","Peran":"Anggota","Jabatan / Status":"Manager","Departemen":"Transmission Log"},{"Level":"Staff","Nama PIC":"Aldis Salta A","Peran":"Anggota","Jabatan / Status":"Staff","Departemen":"Transmission Log"},{"Level":"Manager","Nama PIC":"Eka Setiawan","Peran":"Anggota","Jabatan / Status":"Manager","Departemen":"Technical Dept"},{"Level":"Staff","Nama PIC":"Rizky Rhamdany","Peran":"Anggota","Jabatan / Status":"Staff","Departemen":"Technical Dept"},{"Level":"Manager","Nama PIC":"Saptinah P.","Peran":"Anggota","Jabatan / Status":"Manager","Departemen":"HRGA"},{"Level":"Staff","Nama PIC":"Dian Kusuma W","Peran":"Anggota","Jabatan / Status":"Staff","Departemen":"HRGA"},{"Level":"Manager","Nama PIC":"M Asep Lukman","Peran":"Anggota","Jabatan / Status":"Manager","Departemen":"SQE/IT"},{"Level":"Staff","Nama PIC":"Chanif T.R","Peran":"Anggota","Jabatan / Status":"Staff","Departemen":"SQE/IT"},{"Level":"Manager","Nama PIC":"Yuri Herdiyana","Peran":"Anggota","Jabatan / Status":"Manager","Departemen":"2R Logistics"},{"Level":"Staff","Nama PIC":"Tri Jatmiko","Peran":"Anggota","Jabatan / Status":"Staff","Departemen":"2R Logistics"},{"Level":"Manager","Nama PIC":"Irwan Darmawan","Peran":"Anggota","Jabatan / Status":"Manager","Departemen":"4R Logistics"},{"Level":"Staff","Nama PIC":"Triana Zanuardi","Peran":"Anggota","Jabatan / Status":"Staff","Departemen":"4R Logistics"}],
+  safetyActivity: [{"Bulan":"26-Apr","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-May","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Jun","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Jul","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Aug","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Sep","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Oct","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Nov","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Dec","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Jan","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Feb","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Mar","Kategori Aktivitas":"Accident & Insiden","Departemen":"Head Office","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Apr","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-May","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Jun","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Jul","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Aug","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Sep","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Oct","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Nov","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Dec","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Jan","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Feb","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Mar","Kategori Aktivitas":"Accident & Insiden","Departemen":"2W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Apr","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-May","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Jun","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Jul","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Aug","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Sep","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Oct","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Nov","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Dec","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Jan","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Feb","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Mar","Kategori Aktivitas":"Accident & Insiden","Departemen":"4W","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Apr","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-May","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Jun","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Jul","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Aug","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Sep","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Oct","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Nov","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Dec","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Jan","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Feb","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"27-Mar","Kategori Aktivitas":"Accident & Insiden","Departemen":"Transmission","Target":"0","Aktual":"0","Status":"Zero Accident"},{"Bulan":"26-Apr","Kategori Aktivitas":"Safety Patrol","Departemen":"All Dept","Target":"4","Aktual":"4","Status":"Done"},{"Bulan":"26-May","Kategori Aktivitas":"Medical Check Up","Departemen":"All Dept","Target":"100%","Aktual":"99%","Status":"On Progress"},{"Bulan":"26-Jun","Kategori Aktivitas":"Safety Training","Departemen":"4W","Target":"2","Aktual":"2","Status":"Done"},{"Bulan":"26-Jul","Kategori Aktivitas":"Safety Maintenance","Departemen":"Transmission","Target":"12","Aktual":"12","Status":"Done"},{"Bulan":"26-Aug","Kategori Aktivitas":"Emergency Drill","Departemen":"All Dept","Target":"1","Aktual":"1","Status":"Done"}],
+  patrolSchedule: [{"Bulan":"26-Apr","Week":"Week 1","Item":"Patrol","Grup / Pelaksana":"Grup A (Transmission)","Tanggal":"21-Apr-26","Lokasi & Tema Patrol":"4R Logistics | Keselamatan Pengoperasian Forklift"},{"Bulan":"26-Apr","Week":"Week 2","Item":"Patrol","Grup / Pelaksana":"Grup B (2R Log)","Tanggal":"21-Apr-26","Lokasi & Tema Patrol":"Transmission | Keselamatan Pengoperasian Forklift"},{"Bulan":"26-Apr","Week":"Week 3","Item":"Patrol","Grup / Pelaksana":"Grup C (4R Log)","Tanggal":"20-Apr-26","Lokasi & Tema Patrol":"2R Logistics | Keselamatan Pengoperasian Forklift"},{"Bulan":"26-Apr","Week":"Week 4","Item":"Meeting Bulanan","Grup / Pelaksana":"All Group","Tanggal":"23-Apr-26","Lokasi & Tema Patrol":"Head Quarter | Evaluasi Patrol Apr-26"},{"Bulan":"26-May","Week":"Week 1","Item":"Patrol","Grup / Pelaksana":"Grup A (Transmission)","Tanggal":"04-May-26","Lokasi & Tema Patrol":"2R Logistics | Keselamatan di Area Loading & Unloading"},{"Bulan":"26-May","Week":"Week 2","Item":"Patrol","Grup / Pelaksana":"Grup B (2R Log)","Tanggal":"05-May-26","Lokasi & Tema Patrol":"4R Logistics | Keselamatan di Area Loading & Unloading"},{"Bulan":"26-May","Week":"Week 3","Item":"Patrol","Grup / Pelaksana":"Grup C (4R Log)","Tanggal":"06-May-26","Lokasi & Tema Patrol":"Transmission | Keselamatan di Area Loading & Unloading"},{"Bulan":"26-May","Week":"Week 4","Item":"Meeting Bulanan","Grup / Pelaksana":"All Group","Tanggal":"20-May-26","Lokasi & Tema Patrol":"Head Quarter | Evaluasi Patrol May-26"},{"Bulan":"26-Jun","Week":"Week 1-4","Item":"Patrol & Meeting","Grup / Pelaksana":"Grup A, B, C","Tanggal":"02-19 Jun 26","Lokasi & Tema Patrol":"4R, Trans, 2R | Pemeriksaan Kondisi Rak Penyimpanan & Case"},{"Bulan":"26-Jul","Week":"Week 1-4","Item":"Patrol & Meeting","Grup / Pelaksana":"Grup A, B, C","Tanggal":"03-20 Jul 26","Lokasi & Tema Patrol":"2R, 4R, Trans | Pencegahan Kebakaran, APAR, Hydrant & Jalur Evakuasi"},{"Bulan":"26-Aug","Week":"Week 1-4","Item":"Patrol & Meeting","Grup / Pelaksana":"Grup A, B, C","Tanggal":"04-20 Aug 26","Lokasi & Tema Patrol":"4R, Trans, 2R | Potensi Bahaya Kelistrikan"},{"Bulan":"26-Sep","Week":"Week 1-4","Item":"Patrol & Meeting","Grup / Pelaksana":"Grup A, B, C","Tanggal":"15-23 Sep 26","Lokasi & Tema Patrol":"2R, 4R, Trans | Housekeeping dan Kerapihan Area Kerja"},{"Bulan":"26-Oct","Week":"Week 1-4","Item":"Patrol & Meeting","Grup / Pelaksana":"Grup A, B, C","Tanggal":"12-16 Oct 26","Lokasi & Tema Patrol":"4R, Trans, 2R | Pengelolaan Bahan Kimia dan Limbah B3"},{"Bulan":"26-Nov","Week":"Week 1-4","Item":"Patrol & Meeting","Grup / Pelaksana":"Grup A, B, C","Tanggal":"17-20 Nov 26","Lokasi & Tema Patrol":"2R, 4R, Trans | Pencegahan Barang Jatuh dan Over Stacking"},{"Bulan":"26-Dec","Week":"Week 1-4","Item":"Patrol & Meeting","Grup / Pelaksana":"Grup A, B, C","Tanggal":"01-18 Dec 26","Lokasi & Tema Patrol":"4R, Trans, 2R | Keselamatan di Area Parkir Truck dan Container"},{"Bulan":"27-Jan","Week":"Week 1-4","Item":"Patrol & Meeting","Grup / Pelaksana":"Grup A, B, C","Tanggal":"04-20 Jan 27","Lokasi & Tema Patrol":"2R, 4R, Trans | Keselamatan Pejalan Kaki di Area Warehouse"},{"Bulan":"27-Feb","Week":"Week 1-5","Item":"Patrol & Meeting","Grup / Pelaksana":"Grup A, B, C","Tanggal":"01-18 Feb 27","Lokasi & Tema Patrol":"4R, Trans, 2R | Kelayakan Alat Kerja"},{"Bulan":"27-Mar","Week":"Week 1-4","Item":"Patrol & Meeting","Grup / Pelaksana":"Grup A, B, C","Tanggal":"01-18 Mar 27","Lokasi & Tema Patrol":"2R, 4R, Trans | Kepatuhan Penggunaan APD"}],
+  patrolFinding: [{"Tanggal Patrol":"21-Apr-26","Area yang Dipatrol":"4R Logistics","Departemen Patrol":"Grup A (Transmission)","Item Temuan":"Sirine mundur forklift suara lemah","Countermeasure":"Penggantian unit buzzer alarm forklift","PIC":"Budi (Maint.)","Duedate":"28-Apr-26","Status":"Closed"},{"Tanggal Patrol":"21-Apr-26","Area yang Dipatrol":"Transmission","Departemen Patrol":"Grup B (2R Log)","Item Temuan":"Cermin cembung tikungan gang buram","Countermeasure":"Pembersihan & penyesuaian sudut cermin","PIC":"Andi (Leader)","Duedate":"25-Apr-26","Status":"Closed"},{"Tanggal Patrol":"04-May-26","Area yang Dipatrol":"2R Logistics","Departemen Patrol":"Grup A (Transmission)","Item Temuan":"Wheel stopper area loading kurang 1 unit","Countermeasure":"Pemasangan wheel stopper karet baru","PIC":"Rina (GA/Log)","Duedate":"15-May-26","Status":"Open"}],
+  qualityStruktur: [{"Departemen":"Transmission","Jabatan":"Quality Manager","Nama PIC":"Andi Wijaya","Area Line":"Machining & Assy"},{"Departemen":"2W","Jabatan":"Quality Section Head","Nama PIC":"Rina Kartika","Area Line":"Welding & Painting"},{"Departemen":"4W","Jabatan":"Quality Section Head","Nama PIC":"Dedi Kurniawan","Area Line":"Final Inspection"}],
+  qualityActivity: [{"Departemen":"Transmission","Menu Utama":"Yearly Quality Activity","Sub Aktivitas":"PPM Control","Bulan":"Januari","Target":"50 PPM","Aktual":"32 PPM","Keterangan":"Good"},{"Departemen":"Transmission","Menu Utama":"Yearly Quality Activity","Sub Aktivitas":"Irregular Control","Bulan":"Januari","Target":"0 Case","Aktual":"0 Case","Keterangan":"Normal"},{"Departemen":"2W","Menu Utama":"Yearly Quality Activity","Sub Aktivitas":"Ijiwaru Test","Bulan":"Februari","Target":"10 Item","Aktual":"10 Item","Keterangan":"Pass"},{"Departemen":"4W","Menu Utama":"Yearly Quality Activity","Sub Aktivitas":"Supplier Performance","Bulan":"Februari","Target":"95%","Aktual":"96,50%","Keterangan":"Rank A"},{"Departemen":"4W","Menu Utama":"Report","Sub Aktivitas":"Monthly Quality Report","Bulan":"Februari","Target":"1 Report","Aktual":"1 Report","Keterangan":"Submitted"},{"Departemen":"Transmission","Menu Utama":"Report","Sub Aktivitas":"Quarterly Audit Report","Bulan":"Maret","Target":"1 Report","Aktual":"1 Report","Keterangan":"Submitted"}],
+  envStruktur: [{"Jabatan":"Lead Auditor ISO 14001","Nama PIC":"Hendra Pratama","Sertifikasi":"ISO 14001:2015","Area Tanggung Jawab":"All Plant"},{"Jabatan":"PIC Limbah B3 (PLB3)","Nama PIC":"Dewi Lestari","Sertifikasi":"BNSP PLB3","Area Tanggung Jawab":"TPS B3 & IPAL"}],
+  envData: [{"Menu Utama":"Database Environment","Parameter / Judul":"Limbah B3 (Oli Bekas & Majun)","Bulan":"Januari","Target / Baku Mutu":"< 500 Kg","Aktual":"320 Kg","Status":"Terkelola"},{"Menu Utama":"Database Environment","Parameter / Judul":"Kualitas Air Limbah (IPAL - pH)","Bulan":"Januari","Target / Baku Mutu":"6.0 - 9.0","Aktual":"7,2","Status":"Aman"},{"Menu Utama":"Report","Parameter / Judul":"Laporan RKL-RPL Semester 1","Bulan":"Juni","Target / Baku Mutu":"1 Dokumen","Aktual":"Terkirim","Status":"Approved DLH"},{"Menu Utama":"Report","Parameter / Judul":"Manifest Elektronik Festronik","Bulan":"Februari","Target / Baku Mutu":"100%","Aktual":"100%","Status":"Verified"}]
+};
+let currentTableData = []; let currentQualityDept = 'Transmission';
+function spawnBubbles(x, y) { for (let i = 0; i < 12; i++) { const b = document.createElement('span'); const s = Math.random() * 18 + 8; b.style.width = b.style.height = s + 'px'; b.style.left = (x - s/2) + 'px'; b.style.top = (y - s/2) + 'px'; b.style.setProperty('--dx', ((Math.random()-0.5)*140) + 'px'); b.className = 'water-bubble'; document.body.appendChild(b); setTimeout(() => b.remove(), 900); } }
+document.addEventListener('click', e => { const btn = e.target.closest('button'); if (btn) { const r = btn.getBoundingClientRect(); const x = e.clientX || (r.left + r.width/2); const y = e.clientY || (r.top + r.height/2); spawnBubbles(x, y); } });
+function triggerOval(e, section) { const btn = e.currentTarget; btn.classList.remove('vibrate-now'); void btn.offsetWidth; btn.classList.add('vibrate-now'); if (navigator.vibrate) navigator.vibrate(70); setTimeout(() => openPopup(section), 280); }
+function closeModal() { document.getElementById('popupModal').classList.remove('show'); }
+function openEmailPopup() { document.getElementById('emailModal').classList.add('show'); }
+function closeEmailPopup() { document.getElementById('emailModal').classList.remove('show'); }
+function downloadCSV() {
+  if (!currentTableData || currentTableData.length === 0) { alert('Tidak ada data tabel.'); return; }
+  const cols = Object.keys(currentTableData[0]);
+  let csv = cols.join(',') + '\n' + currentTableData.map(r => cols.map(c => '"' + String(r[c]).replace(/"/g,'""') + '"').join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'Laporan_SQE.csv'; a.click();
+}
+function sendEmailAction() {
+  const to = document.getElementById('emailTo').value.trim();
+  if (!to) { alert('Harap isi alamat email tujuan!'); return; }
+  const subj = encodeURIComponent(document.getElementById('emailSubj').value);
+  const note = document.getElementById('emailNote').value;
+  const title = document.getElementById('modalTitle').innerText;
+  const body = encodeURIComponent(note + '\n\n--- Ringkasan (' + title + ') ---\nTotal Data: ' + currentTableData.length + '\n' + JSON.stringify(currentTableData.slice(0,5), null, 2));
+  window.location.href = 'mailto:' + to + '?subject=' + subj + '&body=' + body;
+  closeEmailPopup();
+}
+function openPopup(section) {
+  document.getElementById('popupModal').classList.add('show');
+  const title = document.getElementById('modalTitle'); const side = document.getElementById('sidebarLeft');
+  if (section === 'safety') {
+    title.innerText = 'SAFETY MANAGEMENT';
+    side.innerHTML = `<div class='side-title'>Menu Utama Safety</div>
+      <button class='side-btn active' onclick="setActive(this); renderSafetyOrgChart();">Struktur Safety</button>
+      <button class='side-btn' onclick="setActive(this); toggleBox('safetyActList'); renderSafetyOrgChart(dbData.safetyActivity);">Yearly Safety Activity</button>
+      <div id='safetyActList' style='display:none; flex-direction:column; gap:6px;'>
+        <button class='side-btn sub-indent' onclick="setActive(this); toggleBox('patrolSubList'); buildTable(dbData.patrolSchedule);">Safety Patrol</button>
+        <div id='patrolSubList' style='display:none; flex-direction:column; gap:5px;'>
+          <button class='side-btn sub-indent2' onclick="setActive(this); buildTable(dbData.patrolSchedule);">Schedule Cross Patrol</button>
+          <button class='side-btn sub-indent2' onclick="setActive(this); buildTable(dbData.patrolFinding);">Summary Hasil Temuan Patrol</button>
+        </div>
+        <button class='side-btn sub-indent' onclick="setActive(this); toggleBox('accDeptList'); filterSafety('Accident & Insiden')">Accident & Insiden</button>
+        <div id='accDeptList' style='display:none; flex-direction:column; gap:5px;'>
+          <button class='side-btn sub-indent2' onclick="setActive(this); filterAcc('Head Office')">Head Office</button>
+          <button class='side-btn sub-indent2' onclick="setActive(this); filterAcc('2W')">2W</button>
+          <button class='side-btn sub-indent2' onclick="setActive(this); filterAcc('4W')">4W</button>
+          <button class='side-btn sub-indent2' onclick="setActive(this); filterAcc('Transmission')">Transmission</button>
+        </div>
+        <button class='side-btn sub-indent' onclick="setActive(this); filterSafety('Medical Check Up')">Medical Check Up</button>
+        <button class='side-btn sub-indent' onclick="setActive(this); filterSafety('Safety Training')">Safety Training</button>
+        <button class='side-btn sub-indent' onclick="setActive(this); filterSafety('Safety Maintenance')">Safety Maintenance</button>
+        <button class='side-btn sub-indent' onclick="setActive(this); filterSafety('Emergency Drill')">Emergency Drill</button>
+      </div>`;
+    renderSafetyOrgChart(dbData.safetyStruktur);
+  } else if (section === 'quality') { renderQualitySidebar();
+  } else if (section === 'env') {
+    title.innerText = 'ENVIRONMENT MANAGEMENT';
+    side.innerHTML = `<div class='side-title'>Menu Environment</div>
+      <button class='side-btn active' onclick="setActive(this); buildTable(dbData.envStruktur);">Struktur Environment</button>
+      <button class='side-btn' onclick="setActive(this); buildTable(dbData.envData.filter(r=>r['Menu Utama']==='Database Environment'));">Database Environment</button>
+      <button class='side-btn' onclick="setActive(this); buildTable(dbData.envData.filter(r=>r['Menu Utama']==='Report'));">Report</button>`;
+    renderSafetyOrgChart(dbData.envStruktur);
+  } else if (section === 'summary') { renderSummaryReport(); }
+}
+function renderSummaryReport() {
+  document.getElementById('modalTitle').innerText = 'SUMMARY REPORT SQE';
+  const side = document.getElementById('sidebarLeft');
+  side.innerHTML = `<div class='side-title'>Rekapitulasi SQE</div>
+    <button class='side-btn active' onclick="setActive(this); renderSummaryReport();">Overview Semua Divisi</button>
+    <button class='side-btn' onclick="setActive(this); buildTable(dbData.safetyActivity);">Rekap Safety Activity</button>
+    <button class='side-btn' onclick="setActive(this); buildTable(dbData.patrolFinding);">Rekap Temuan Patrol</button>
+    <button class='side-btn' onclick="setActive(this); buildTable(dbData.qualityActivity);">Rekap Quality Activity</button>
+    <button class='side-btn' onclick="setActive(this); buildTable(dbData.envData);">Rekap Environment</button>`;
+  const sumRows = [
+    { Divisi: 'SAFETY', 'Total Program': dbData.safetyActivity.length + ' Aktivitas', 'PIC Terdaftar': dbData.safetyStruktur.length + ' Orang', Status: 'Aktif & Terpantau' },
+    { Divisi: 'CROSS PATROL', 'Total Program': dbData.patrolSchedule.length + ' Jadwal (' + dbData.patrolFinding.length + ' Temuan)', 'PIC Terdaftar': 'Grup A, B, C', Status: 'Berjalan 24 KI' },
+    { Divisi: 'QUALITY', 'Total Program': dbData.qualityActivity.length + ' Aktivitas', 'PIC Terdaftar': dbData.qualityStruktur.length + ' Orang', Status: 'Target Tercapai' },
+    { Divisi: 'ENVIRONMENT', 'Total Program': dbData.envData.length + ' Parameter', 'PIC Terdaftar': dbData.envStruktur.length + ' Orang', Status: 'Sesuai Regulasi' }
+  ];
+  currentTableData = sumRows;
+  const cards = `<div class='sum-grid'><div class='sum-card' onclick="buildTable(dbData.safetyActivity)"><h4>SAFETY ACTIVITY</h4><p>${dbData.safetyActivity.length} Item</p><small style='opacity:0.85;'>Klik untuk detail &rarr;</small></div><div class='sum-card' onclick="buildTable(dbData.patrolFinding)"><h4>TEMUAN PATROL</h4><p>${dbData.patrolFinding.length} Kasus</p><small style='opacity:0.85;'>Klik untuk detail &rarr;</small></div><div class='sum-card' onclick="buildTable(dbData.qualityActivity)"><h4>QUALITY ACTIVITY</h4><p>${dbData.qualityActivity.length} Item</p><small style='opacity:0.85;'>Klik untuk detail &rarr;</small></div><div class='sum-card' onclick="buildTable(dbData.envData)"><h4>ENVIRONMENT</h4><p>${dbData.envData.length} Item</p><small style='opacity:0.85;'>Klik untuk detail &rarr;</small></div></div>`;
+  document.getElementById('tableContainer').innerHTML = cards + generateTableHTML(sumRows);
+}
+function renderQualitySidebar() {
+  document.getElementById('modalTitle').innerText = 'QUALITY MANAGEMENT (' + currentQualityDept + ')';
+  const side = document.getElementById('sidebarLeft');
+  side.innerHTML = `<div class='side-title'>Pilih Departemen</div>
+    <button class='side-btn ${currentQualityDept==='Transmission'?'active':''}' onclick="currentQualityDept='Transmission'; renderQualitySidebar();">Dept. Transmission</button>
+    <button class='side-btn ${currentQualityDept==='2W'?'active':''}' onclick="currentQualityDept='2W'; renderQualitySidebar();">Dept. 2W</button>
+    <button class='side-btn ${currentQualityDept==='4W'?'active':''}' onclick="currentQualityDept='4W'; renderQualitySidebar();">Dept. 4W</button>
+    <div class='side-title' style='margin-top:10px;'>Menu Quality (${currentQualityDept})</div>
+    <button class='side-btn active' onclick="setActive(this); buildTable(dbData.qualityStruktur.filter(r=>r['Departemen']===currentQualityDept));">Struktur Quality</button>
+    <button class='side-btn' onclick="setActive(this); toggleBox('qActList'); buildTable(dbData.qualityActivity.filter(r=>r['Departemen']===currentQualityDept && r['Menu Utama']==='Yearly Quality Activity'));">Yearly Quality Activity</button>
+    <div id='qActList' style='display:none; flex-direction:column; gap:6px;'>
+      <button class='side-btn sub-indent' onclick="setActive(this); filterQAct('PPM Control')">PPM Control</button>
+      <button class='side-btn sub-indent' onclick="setActive(this); filterQAct('Irregular Control')">Irregular Control</button>
+      <button class='side-btn sub-indent' onclick="setActive(this); filterQAct('Ijiwaru Test')">Ijiwaru Test</button>
+      <button class='side-btn sub-indent' onclick="setActive(this); filterQAct('Supplier Performance')">Supplier Performance</button>
+    </div>
+    <button class='side-btn' onclick="setActive(this); buildTable(dbData.qualityActivity.filter(r=>r['Departemen']===currentQualityDept && r['Menu Utama']==='Report'));">Report</button>`;
+  buildTable(dbData.qualityStruktur.filter(r=>r['Departemen']===currentQualityDept));
+}
+function setActive(btn) { document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function toggleBox(id) { const el = document.getElementById(id); if(el) el.style.display = (el.style.display === 'none') ? 'flex' : 'none'; }
+function filterSafety(cat) { buildTable(dbData.safetyActivity.filter(r => r['Kategori Aktivitas'] === cat)); }
+function filterAcc(dept) { buildTable(dbData.safetyActivity.filter(r => r['Kategori Aktivitas'] === 'Accident & Insiden' && r['Departemen'] === dept)); }
+function filterQAct(sub) { buildTable(dbData.qualityActivity.filter(r => r['Departemen'] === currentQualityDept && r['Sub Aktivitas'] === sub)); }
+function buildTable(data) { currentTableData = data || []; document.getElementById('tableContainer').innerHTML = generateTableHTML(currentTableData); }
+function generateTableHTML(data) {
+  if (!data || data.length === 0) return '<p style="padding:15px; color:#555;">Data kosong di database Excel.</p>';
+  const cols = Object.keys(data[0]);
+  let t = '<' + 'table><' + 'thead><' + 'tr>' + cols.map(c => '<' + 'th>' + c + '<' + '/th>').join('') + '<' + '/tr><' + '/thead><' + 'tbody>';
+  data.forEach(row => { t += '<' + 'tr>' + cols.map(c => '<' + 'td>' + row[c] + '<' + '/td>').join('') + '<' + '/tr>'; });
+  return t + '<' + '/tbody><' + '/table>';
+}
+function renderSafetyOrgChart() {
+  currentTableData = dbData.safetyStruktur;
+  const ketua = dbData.safetyStruktur.find(r => r.Level === 'Ketua') || {};
+  const sek = dbData.safetyStruktur.find(r => r.Level === 'Sekretaris') || {};
+  const depts = ['Transmission Log', 'Technical Dept', 'HRGA', 'SQE/IT', '2R Logistics', '4R Logistics'];
+  let colsHTML = depts.map(d => {
+    const mgr = dbData.safetyStruktur.find(r => r.Departemen === d && r.Level === 'Manager') || { 'Nama PIC':'-', Peran:'Anggota', 'Jabatan / Status':'Manager' };
+    const stf = dbData.safetyStruktur.find(r => r.Departemen === d && r.Level === 'Staff') || { 'Nama PIC':'-', Peran:'Anggota' };
+    return `<div class='org-col'><div class='vline' style='height:8px;'></div>
+      <div class='org-box bg-green' style='width:100%;'><div class='org-name'>${mgr['Nama PIC']}</div><div>${mgr.Peran}</div><div>${mgr['Jabatan / Status']}</div></div>
+      <div class='vline' style='height:8px;'></div>
+      <div class='org-box bg-blue' style='width:100%;'><div class='org-name'>${stf['Nama PIC']}</div><div>${stf.Peran}</div></div>
+      <div class='vline' style='height:8px;'></div>
+      <div class='dept-tag'>${d}</div></div>`;
+  }).join('');
+  document.getElementById('tableContainer').innerHTML = `<div class='org-wrap'>
+    <div class='org-title'>PT. BEST LOGISTICS SERVICE INDONESIA</div>
+    <div class='org-box bg-green' style='min-width:190px;'><div class='org-name'>${ketua['Nama PIC']||''}</div><div>${ketua.Peran||''}</div><div>${ketua['Jabatan / Status']||''}</div></div>
+    <div class='vline'></div>
+    <div class='sec-row'><div class='sec-branch'><div class='org-box bg-peach' style='min-width:170px;'><div class='org-name'>${sek['Nama PIC']||''}</div><div>${sek.Peran||''}</div><div>${sek['Jabatan / Status']||''}</div></div><div class='hline-sec'></div></div></div>
+    <div class='vline'></div>
+    <div class='org-grid'>${colsHTML}</div></div>`;
+  document.getElementById('tableContainer').scrollTop = 0;
+}
+</script>
+</body></html>
